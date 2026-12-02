@@ -1,8 +1,7 @@
 import logging
 
 from slurm_rest_api_client.client import AuthenticatedClient
-from slurm_rest_api_client.api.slurm import slurmctld_get_jobs
-from slurm_rest_api_client.api.slurm import slurmctld_submit_job
+from slurm_rest_api_client.api.slurm import slurmctld_submit_job, slurmctld_get_jobs
 from slurm_rest_api_client.types import UNSET
 from slurm_rest_api_client.models.v0037_job_properties import (
     V0037JobProperties as JobProperties,
@@ -51,8 +50,11 @@ async def submit_job(
         partition=partition,
         time_limit=time_limit_minutes,
         memory_per_node=memory_per_node_mb,
-        #nodes=[num_nodes], # TODO: test tasks_per_node or minimum_nodes
-        nodes=[num_nodes, num_nodes], # [min, max] — pass equal values to request an exact count
+        # nodes=[num_nodes], # TODO: test tasks_per_node or minimum_nodes
+        nodes=[
+            num_nodes,
+            num_nodes,
+        ],  # [min, max] — pass equal values to request an exact count
         tasks=tasks,
         cpus_per_task=cpus_per_task,
         # The generated client uses UNSET rather than None to omit optional fields
@@ -62,10 +64,14 @@ async def submit_job(
     body = JobSubmission(script=script, job=job_properties)
 
     async with _client(token) as client:
-        response = await slurmctld_submit_job.asyncio(client=client, body=body)
+        response = await slurmctld_submit_job.asyncio_detailed(client=client, body=body)
 
     if response is None:
-        raise RuntimeError("No response from slurmrestd on job submission")
+        raise RuntimeError(
+            "No response from slurmrestd on job submission: status=%s body=%s",
+            response.status_code,
+            response.content.decode(),
+        )
     if response.errors:
         messages = [str(e.error) for e in response.errors]
         raise RuntimeError(f"Slurm job submission failed: [{', '.join(messages)}]")

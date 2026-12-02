@@ -15,7 +15,7 @@ def build_script(
         # Poll ada-slurm-manager for scratch and input initialization
         "until rclone lsf :webdav:$SLURM_JOB_ID/.ready; do sleep 5; done",
         # Pull input files staged by ada-slurm-manager
-        "rclone copy :webdav:$SLURM_JOB_ID/ $JOB_PATH/ --exclude '.webdav_token' --exclude '.ready'",
+        "rclone copy :webdav:$SLURM_JOB_ID/ $JOB_PATH/ --exclude '.webdav_token' --exclude '.ready' --exclude '.ceph_home'",
         # Continuously push output back to ada-slurm-manager while job runs
         f"(while sleep {sync_interval_seconds}; do",
         "rclone copy $JOB_PATH/ :webdav:$SLURM_JOB_ID/",

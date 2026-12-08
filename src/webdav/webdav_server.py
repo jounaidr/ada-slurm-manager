@@ -16,8 +16,8 @@ logger = logging.getLogger(__name__)
 _credentials: dict[str, str] = {}
 
 
-def register(job_id: str, password: str) -> None:
-    _credentials[job_id] = password
+def register(job_id: str, token: str) -> None:
+    _credentials[job_id] = token
 
 
 def deregister(job_id: str) -> None:
@@ -31,9 +31,9 @@ class _DomainController(BaseDomainController):
     def require_authentication(self, realm, environ):
         return True
 
-    def basic_auth_user(self, realm, job_id, password, environ):
+    def basic_auth_user(self, realm, job_id, token, environ):
         expected_pass = _credentials.get(job_id)
-        if password != expected_pass:
+        if token != expected_pass:
             return False
         # Only allow write to the jobs own dir
         path_info = environ.get("PATH_INFO", "") + "/"

@@ -55,7 +55,7 @@ async def submit_job(
         gpus_per_node=request.slurm.gpus_per_node,
     )
 
-    # Create scratch dir with plain WebDAV token to register
+    # Create scratch dir with plain rclone token to register
     scratch.create(slurm_job_id, request.ceph_home, token)
 
     task = asyncio.create_task(

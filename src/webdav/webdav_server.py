@@ -32,8 +32,8 @@ class _DomainController(BaseDomainController):
         return True
 
     def basic_auth_user(self, realm, job_id, token, environ):
-        expected_pass = _credentials.get(job_id)
-        if token != expected_pass:
+        expected = _credentials.get(job_id)
+        if token != expected:
             return False
         # Only allow write to the jobs own dir
         path_info = environ.get("PATH_INFO", "") + "/"

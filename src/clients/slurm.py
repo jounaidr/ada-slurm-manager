@@ -21,11 +21,11 @@ from src.constants import SLURM_API_URL, SLURM_API_VERIFY_SSL
 logger = logging.getLogger(__name__)
 
 
-def _client(token: str) -> AuthenticatedClient:
+def _client(slurm_token: str) -> AuthenticatedClient:
     # Slurm token is per user and short lived, so a new client is created per request
     return AuthenticatedClient(
         base_url=str(SLURM_API_URL),
-        token=token,
+        token=slurm_token,
         verify_ssl=SLURM_API_VERIFY_SSL,
     )
 

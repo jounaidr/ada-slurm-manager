@@ -1,6 +1,7 @@
 [tool.poetry]
 name = "slurm-rest-api-client"
-version = "dbv0.0.37"
+#version = "dbv0.0.37"
+version = "0.0.37"
 description = "A client library for accessing Slurm Rest API"
 authors = []
 readme = "README.md"

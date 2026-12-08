@@ -28,7 +28,7 @@ async def submit_job(
     x_slurm_user_token: str = Header(),
 ) -> JobSubmitResponse:
 
-    # Generate WebDAV token, inject into job env
+    # Generate rclone token, inject into job env
     token, token_obscured = scratch.generate_token()
     environment = {
         **request.environment,

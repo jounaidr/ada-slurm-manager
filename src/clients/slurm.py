@@ -33,9 +33,9 @@ def _client(slurm_token: str) -> AuthenticatedClient:
 
 
 def _check_token_expiry(token: str) -> None:
-    payload = jwt.decode(token, options={"verify_signature": False})
+    expiry = jwt.decode(token, options={"verify_signature": False}).get("exp")
 
-    if time.time() > payload.get("exp", float("inf")):
+    if expiry and time.time() > expiry:
         raise ValueError("Slurm JWT token has expired")
 
 
@@ -94,7 +94,7 @@ async def submit_job(
 
 async def get_jobs(token: str) -> list[JobResponseProperties]:
     _check_token_expiry(token)
-    
+
     async with _client(token) as client:
         response = await slurmctld_get_jobs.asyncio(client=client)
 

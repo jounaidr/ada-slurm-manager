@@ -50,11 +50,10 @@ async def submit_job(
         partition=partition,
         time_limit=time_limit_minutes,
         memory_per_node=memory_per_node_mb,
-        # nodes=[num_nodes], # TODO: test tasks_per_node or minimum_nodes
         nodes=[
             num_nodes,
             num_nodes,
-        ],  # [min, max] — pass equal values to request an exact count
+        ],  # [min, max] pass equal values to request an exact count
         tasks=tasks,
         cpus_per_task=cpus_per_task,
         # The generated client uses UNSET rather than None to omit optional fields

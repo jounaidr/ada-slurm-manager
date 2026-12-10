@@ -66,21 +66,20 @@ async def submit_job(
     async with _client(token) as client:
         response = await slurmctld_submit_job.asyncio_detailed(client=client, body=body)
 
-    if response is None:
+    if response.status_code != 200:
         raise RuntimeError(
-            "No response from slurmrestd on job submission: status=%s body=%s",
-            response.status_code,
-            response.content.decode(),
+            f"slurmrestd returned {response.status_code}: {response.content.decode()}"
         )
-    if response.errors:
-        messages = [str(e.error) for e in response.errors]
+    if response.parsed is None:
+        raise RuntimeError("slurmrestd returned 200 but response could not be parsed")
+    if response.parsed.errors:
+        messages = [str(e.error) for e in response.parsed.errors]
         raise RuntimeError(f"Slurm job submission failed: [{', '.join(messages)}]")
-    if not isinstance(response.job_id, int):
+    if not isinstance(response.parsed.job_id, int):
         raise RuntimeError("Job submitted but no job_id in response")
 
-    logger.info("Job submitted: slurm_job_id=%s", response.job_id)
-
-    return response.job_id
+    logger.info("Job submitted: slurm_job_id=%s", response.parsed.job_id)
+    return response.parsed.job_id
 
 
 async def get_jobs(token: str) -> list[JobResponseProperties]:

@@ -24,7 +24,7 @@ def build_script(
         # Core job commands from database
         script_body.strip(),
         # Stop background sync loop and clean up cluster job dir
-        "kill $SYNC_PID",
+        "kill -- -$SYNC_PID",
         "wait $SYNC_PID 2>/dev/null",
         "rclone copy $JOB_PATH/ :webdav:$SLURM_JOB_ID/ && rm -rf $JOB_PATH",
     ]

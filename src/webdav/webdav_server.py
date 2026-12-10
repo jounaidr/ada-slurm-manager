@@ -46,6 +46,16 @@ class _DomainController(BaseDomainController):
         return False
 
 
+def _handle_mkcol(app):
+    def wsgi(environ, start_response):
+        if environ["REQUEST_METHOD"] == "MKCOL":
+            path = SCRATCH_DIR / environ.get("PATH_INFO", "").lstrip("/")
+            if path.exists():
+                start_response("200 OK", [("Content-Length", "0")])
+                return [b""]
+        return app(environ, start_response)
+    return wsgi
+
 # Creates a new thread per request
 class _Server(socketserver.ThreadingMixIn, WSGIServer):
     # Threads are killed when the main process exits
@@ -69,6 +79,7 @@ def start() -> None:
             "logging": {"enable_loggers": []},
         }
     )
+    app = _handle_mkcol(app)
 
     server = _Server((WEBDAV_HOST, WEBDAV_PORT), WSGIRequestHandler)
     server.set_app(app)

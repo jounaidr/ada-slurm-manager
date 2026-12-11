@@ -62,6 +62,12 @@ class _MkcolHandler:
         return self._app(environ, start_response)
 
 
+class _Server(socketserver.ThreadingMixIn, WSGIServer):
+    # Creates a new thread per request
+    # Threads are killed when the main process exits
+    daemon_threads = True
+
+
 def start() -> None:
     # Initialise base scratch dir
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)

@@ -46,20 +46,20 @@ class _DomainController(BaseDomainController):
         return False
 
 
-def _handle_mkcol(app):
-    def wsgi(environ, start_response):
+class _MkcolHandler:
+    # rclone rolls back uploads on MKCOL 405 (directory exists).
+    # Return 200 so rclone can proceed with PUT
+    def __init__(self, app):
+        self._app = app
+
+    def __call__(self, environ, start_response):
         if environ["REQUEST_METHOD"] == "MKCOL":
             path = SCRATCH_DIR / environ.get("PATH_INFO", "").lstrip("/")
+            # Only intercept MKOL if scratch subdir exists
             if path.exists():
                 start_response("200 OK", [("Content-Length", "0")])
                 return [b""]
-        return app(environ, start_response)
-    return wsgi
-
-# Creates a new thread per request
-class _Server(socketserver.ThreadingMixIn, WSGIServer):
-    # Threads are killed when the main process exits
-    daemon_threads = True
+        return self._app(environ, start_response)
 
 
 def start() -> None:
@@ -79,7 +79,7 @@ def start() -> None:
             "logging": {"enable_loggers": []},
         }
     )
-    app = _handle_mkcol(app)
+    app = _MkcolHandler(app)
 
     server = _Server((WEBDAV_HOST, WEBDAV_PORT), WSGIRequestHandler)
     server.set_app(app)

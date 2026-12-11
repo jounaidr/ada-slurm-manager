@@ -13,20 +13,21 @@ def build_script(
         "mkdir -p $JOB_PATH",
         "exec > $JOB_PATH/stdout.log 2> $JOB_PATH/stderr.log",
         # Poll ada-slurm-manager for scratch and input initialization
-        "until rclone -v lsf :webdav:$SLURM_JOB_ID/.ready; do sleep 5; done",
+        "until rclone lsf :webdav:$SLURM_JOB_ID/.ready; do sleep 5; done",
         # Pull input files staged by ada-slurm-manager
-        "rclone -v copy :webdav:$SLURM_JOB_ID/ $JOB_PATH/ --exclude '.webdav_token' --exclude '.ready' --exclude '.ceph_home'",
+        "rclone copy :webdav:$SLURM_JOB_ID/ $JOB_PATH/ --exclude '.webdav_token' --exclude '.ready' --exclude '.ceph_home'",
         # Continuously push output back to ada-slurm-manager while job runs
         f"(while sleep {sync_interval_seconds}; do",
-        "rclone -v copy $JOB_PATH/ :webdav:$SLURM_JOB_ID/",
+        # During sync only copy unchanged files < 1G
+        "rclone copy $JOB_PATH/ :webdav:$SLURM_JOB_ID/ --exclude '.nfs*' --size-only --max-size 1G",
         "done) &",
         "SYNC_PID=$!",
-        # Core job commands from database
+        # Core job commands
         script_body.strip(),
-        # Stop background sync loop and clean up cluster job dir
+        # Stop background sync loop and do final push before cleanup
         "kill -- -$SYNC_PID",
         "wait $SYNC_PID 2>/dev/null",
-        "rclone -v copy $JOB_PATH/ :webdav:$SLURM_JOB_ID/ && rm -rf $JOB_PATH",
+        "rclone copy $JOB_PATH/ :webdav:$SLURM_JOB_ID/ --exclude '.nfs*' --size-only && rm -rf $JOB_PATH",
     ]
-    
+
     return "\n".join(lines)

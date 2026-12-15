@@ -34,9 +34,13 @@ def generate_token() -> tuple[str, str]:
     # rclone requires an obscured token, if we pass the plain token 
     # to the job script rclone will try and decrypt that before
     # making the request back, resulting in an invalid token
-    token_obscured = subprocess.run(
-        ["rclone", "obscure", token], capture_output=True, text=True, check=True
-    ).stdout.strip()
+    output = subprocess.run(
+        ["rclone", "obscure", token], capture_output=True, text=True
+    )
+    if output.returncode != 0:
+        raise RuntimeError(f"rclone obscure failed: {output.stderr.strip()}")
+    
+    token_obscured = output.stdout.strip()
 
     return token, token_obscured
 

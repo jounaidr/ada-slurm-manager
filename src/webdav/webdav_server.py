@@ -1,9 +1,9 @@
 """WebDAV server for receiving job output from the slurm cluster."""
 
 import logging
-import socketserver
 import threading
-from wsgiref.simple_server import WSGIRequestHandler, WSGIServer
+
+from waitress import create_server
 
 from wsgidav.dc.base_dc import BaseDomainController
 from wsgidav.fs_dav_provider import FilesystemProvider
@@ -62,12 +62,6 @@ class _MkcolHandler:
         return self._app(environ, start_response)
 
 
-class _Server(socketserver.ThreadingMixIn, WSGIServer):
-    # Creates a new thread per request
-    # Threads are killed when the main process exits
-    daemon_threads = True
-
-
 def start() -> None:
     # Initialise base scratch dir
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
@@ -87,7 +81,6 @@ def start() -> None:
     )
     app = _MkcolHandler(app)
 
-    server = _Server((WEBDAV_HOST, WEBDAV_PORT), WSGIRequestHandler)
-    server.set_app(app)
+    server = create_server(app, host=WEBDAV_HOST, port=WEBDAV_PORT, threads=10)
     logger.info("WebDAV server started on %s:%s", WEBDAV_HOST, WEBDAV_PORT)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    threading.Thread(target=server.run, daemon=True).start()

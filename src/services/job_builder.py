@@ -26,6 +26,7 @@ def build_script(
         # Core job commands
         script_body.strip(),
         # Stop background sync loop and do final push before cleanup
+        "pkill -P $SYNC_PID 2>/dev/null",
         "kill $SYNC_PID 2>/dev/null",
         "wait $SYNC_PID 2>/dev/null",
         "rclone copy $JOB_PATH/ :webdav:$SLURM_JOB_ID/ --exclude '.nfs*' --size-only",

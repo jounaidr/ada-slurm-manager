@@ -65,7 +65,9 @@ class _MkcolHandler:
 
 
 def start() -> None:
-    logging.getLogger("wsgidav").addHandler(
+    wsgidav_logger = logging.getLogger("wsgidav")
+    wsgidav_logger.setLevel(logging.DEBUG)
+    wsgidav_logger.addHandler(
         RotatingFileHandler(WEBDAV_LOG, maxBytes=10_000_000, backupCount=5)
     )
     # Initialise base scratch dir

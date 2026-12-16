@@ -23,10 +23,10 @@ class Config(BaseSettings):
 
     webdav_port: int
     webdav_host: str
+    webdav_log: Path
 
     @property
     def webdav_url(self) -> str:
-        # Derive WebDAV URL
         return f"http://{self.webdav_host}:{self.webdav_port}"
 
 

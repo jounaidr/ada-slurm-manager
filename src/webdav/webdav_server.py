@@ -9,7 +9,7 @@ from wsgidav.dc.base_dc import BaseDomainController
 from wsgidav.fs_dav_provider import FilesystemProvider
 from wsgidav.wsgidav_app import WsgiDAVApp
 
-from src.constants import SCRATCH_DIR, WEBDAV_HOST, WEBDAV_PORT
+from src.constants import SCRATCH_DIR, WEBDAV_HOST, WEBDAV_PORT, WEBDAV_LOG
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +63,7 @@ class _MkcolHandler:
 
 
 def start() -> None:
+    logging.getLogger("wsgidav").addHandler(logging.FileHandler(WEBDAV_LOG))
     # Initialise base scratch dir
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
 

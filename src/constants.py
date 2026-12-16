@@ -18,3 +18,4 @@ WEBDAV_PORT = config.webdav_port
 WEBDAV_URL = config.webdav_url
 SCRATCH_DIR = Path("/scratch")
 CEPH_HOME_FILE = ".ceph_home"
+WEBDAV_LOG = config.webdav_log

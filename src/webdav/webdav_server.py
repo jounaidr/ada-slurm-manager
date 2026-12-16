@@ -64,12 +64,26 @@ class _MkcolHandler:
         return self._app(environ, start_response)
 
 
+class _AccessLogger:
+    def __init__(self, app):
+        self._app = app
+        self._log = logging.getLogger("webdav.access")
+
+    def __call__(self, environ, start_response):
+        def _start(status, headers, exc_info=None):
+            self._log.info("%s %s %s", environ["REQUEST_METHOD"], environ["PATH_INFO"], status)
+            return start_response(status, headers, exc_info)
+        return self._app(environ, _start)
+
+
 def start() -> None:
-    wsgidav_logger = logging.getLogger("wsgidav")
-    wsgidav_logger.setLevel(logging.DEBUG)
-    wsgidav_logger.addHandler(
-        RotatingFileHandler(WEBDAV_LOG, maxBytes=10_000_000, backupCount=5)
-    )
+    handler = RotatingFileHandler(WEBDAV_LOG, maxBytes=10_000_000, backupCount=5)
+    handler.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
+    _log = logging.getLogger("webdav.access")
+    _log.addHandler(handler)
+    _log.setLevel(logging.INFO)
+    _log.propagate = False
+
     # Initialise base scratch dir
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -82,11 +96,12 @@ def start() -> None:
                 "accept_digest": False,
                 "default_to_digest": False,
             },
-            "verbose": 2,
+            "verbose": 0,
             "logging": {"enable_loggers": []},
         }
     )
     app = _MkcolHandler(app)
+    app = _AccessLogger(app)
 
     server = create_server(app, host=WEBDAV_HOST, port=WEBDAV_PORT, threads=10)
     logger.info("WebDAV server started on %s:%s", WEBDAV_HOST, WEBDAV_PORT)

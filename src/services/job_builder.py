@@ -7,6 +7,7 @@ def build_script(
 ) -> str:
     lines = [
         "#!/bin/bash",
+        "export RCLONE_CONFIG=/dev/null",
         "export RCLONE_WEBDAV_USER=$SLURM_JOB_ID",
         # Create job output dir and redirect script output into it
         "JOB_PATH=$HOME/ada-$SLURM_JOB_ID",

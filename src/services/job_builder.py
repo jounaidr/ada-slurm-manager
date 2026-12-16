@@ -28,7 +28,11 @@ def build_script(
         # Stop background sync loop and do final push before cleanup
         "kill $SYNC_PID 2>/dev/null",
         "wait $SYNC_PID 2>/dev/null",
-        "rclone copy $JOB_PATH/ :webdav:$SLURM_JOB_ID/ --exclude '.nfs*' --size-only && rm -rf $JOB_PATH",
+        "rclone copy $JOB_PATH/ :webdav:$SLURM_JOB_ID/ --exclude '.nfs*' --size-only",
+        "rclone_exit=$?",
+        # close stdout.log/stderr.log before rm
+        "exec > /dev/null 2>&1",
+        "[ $rclone_exit -eq 0 ] && rm -rf $JOB_PATH",
     ]
 
     return "\n".join(lines)

@@ -3,6 +3,8 @@
 import logging
 import threading
 
+from logging.handlers import RotatingFileHandler
+
 from waitress import create_server
 
 from wsgidav.dc.base_dc import BaseDomainController
@@ -63,7 +65,9 @@ class _MkcolHandler:
 
 
 def start() -> None:
-    logging.getLogger("wsgidav").addHandler(logging.FileHandler(WEBDAV_LOG))
+    logging.getLogger("wsgidav").addHandler(
+        RotatingFileHandler(WEBDAV_LOG, maxBytes=10_000_000, backupCount=5)
+    )
     # Initialise base scratch dir
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -76,7 +80,7 @@ def start() -> None:
                 "accept_digest": False,
                 "default_to_digest": False,
             },
-            "verbose": 0,
+            "verbose": 2,
             "logging": {"enable_loggers": []},
         }
     )

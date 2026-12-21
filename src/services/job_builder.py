@@ -18,7 +18,9 @@ def build_script(
         # Pull input files staged by ada-slurm-manager
         "rclone copy :webdav:$SLURM_JOB_ID/ $JOB_PATH/ --exclude '.webdav_token' --exclude '.ready' --exclude '.ceph_home'",
         # Continuously push output back to ada-slurm-manager while job runs
-        f"(while sleep {sync_interval_seconds}; do",
+        # Stop file in /tmp so rclone never sees it
+        "STOP_FILE=/tmp/.ada_sync_stop_$SLURM_JOB_ID",
+        f"(while [ ! -f \"$STOP_FILE\" ] && sleep {sync_interval_seconds}; do",
         # During sync only copy unchanged files < 1G
         "rclone copy $JOB_PATH/ :webdav:$SLURM_JOB_ID/ --exclude '.nfs*' --size-only --max-size 1G",
         "done) &",
@@ -26,9 +28,10 @@ def build_script(
         # Core job commands
         script_body.strip(),
         # Stop background sync loop and do final push before cleanup
-        "pkill -P $SYNC_PID 2>/dev/null",
-        "kill $SYNC_PID 2>/dev/null",
+        # STOP_FILE signals loop to exit after current rclone finishes
+        "touch $STOP_FILE",
         "wait $SYNC_PID 2>/dev/null",
+        "rm -f $STOP_FILE",
         "rclone copy $JOB_PATH/ :webdav:$SLURM_JOB_ID/ --exclude '.nfs*' --size-only",
         "rclone_exit=$?",
         # close stdout.log/stderr.log before rm

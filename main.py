@@ -27,5 +27,6 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=PORT,
         log_config="log.ini",
-        workers=WORKERS,
+        # workers=WORKERS,
+        workers=1, # Currently only supports one worker
     )

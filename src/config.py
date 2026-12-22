@@ -29,6 +29,8 @@ class Config(BaseSettings):
     def webdav_url(self) -> str:
         return f"http://{self.webdav_host}:{self.webdav_port}"
 
+    monitor_sync_interval_seconds: int = 10
+
 
 def load_config() -> Config:
     """Load and validate config"""

@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from contextlib import asynccontextmanager
 from src.api.job.router import router as job_router
 from src.webdav import webdav_server, scratch
+from src.services import jobs_monitor
 from src.constants import PORT, VERSION, WORKERS
 
 
@@ -11,6 +12,7 @@ async def lifespan(app: FastAPI):
     # Start WebDAV server and restore creds for pre existing jobs
     webdav_server.start()
     scratch.restore()
+    jobs_monitor.start()
     yield
     # Now FastAPI handle requests ...
 

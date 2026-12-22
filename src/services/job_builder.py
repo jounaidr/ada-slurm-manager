@@ -26,6 +26,8 @@ def build_script(script_body: str, sync_interval_seconds: int) -> str:
         "rm -f $STOP_FILE",
         "rclone copy $JOB_PATH/ :webdav:$SLURM_JOB_ID/ --exclude '.nfs*' --size-only",
         "rclone_exit=$?",
+        # signal monitor to run final ceph sync and clean up scratch
+        "echo $rclone_exit | rclone rcat :webdav:$SLURM_JOB_ID/.done",
         # close stdout.log/stderr.log before rm
         "exec > /dev/null 2>&1",
         "[ $rclone_exit -eq 0 ] && rm -rf $JOB_PATH",

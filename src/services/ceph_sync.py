@@ -32,7 +32,7 @@ async def sync_output(job_id: int) -> None:
     ceph_job_dir = ceph_home / str(job_id)
     ceph_job_dir.mkdir(exist_ok=True)
 
-    exclude_files = {".webdav_pass", ".ready", ".ceph_home"}
+    exclude_files = {".webdav_pass", ".ready", ".ceph_home", ".done"}
     for file in scratch_path.iterdir():
         if file.name not in exclude_files and file.is_file():
             # Run copy in a separate thread as to not block event loop
